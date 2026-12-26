@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SevaPath — Clear Steps. Confident Visits. Guided Aadhaar visit preparation with verified UIDAI requirements, 6 visual steps, interactive readiness checklist, voice guidance, and 1-page PDF summary." />
+  <meta name="theme-color" content="#0D9488" />
+  <title>SevaPath — Clear Steps. Confident Visits.</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4C19.8 4 10 13.8 10 26c0 15.2 22 32 22 32s22-16.8 22-32C54 13.8 44.2 4 32 4z' fill='%2313293D'/%3E%3Crect x='20' y='15' width='22' height='24' rx='4' fill='%23FFFFFF'/%3E%3Ccircle cx='44' cy='37' r='10' fill='%230D9488' stroke='%23FFFFFF' stroke-width='2.5'/%3E%3Cpath d='M39.5 37l3 3 6-6' stroke='%23FFFFFF' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+</head>
+<body>
+
+  <!-- SINGLE UNIFIED STICKY TOP NAVIGATION BAR -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="#step-1" onclick="goToStep(1); return false;">
+        <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 4C19.8 4 10 13.8 10 26c0 15.2 22 32 22 32s22-16.8 22-32C54 13.8 44.2 4 32 4z" fill="#13293D"/>
+          <rect x="20" y="15" width="22" height="24" rx="4" fill="#FFFFFF"/>
+          <path d="M24 22l2 2 4-4M24 28l2 2 4-4M24 34l2 2 4-4" stroke="#0D9488" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="33" y1="22" x2="39" y2="22" stroke="#13293D" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="33" y1="28" x2="39" y2="28" stroke="#13293D" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="33" y1="34" x2="39" y2="34" stroke="#13293D" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="44" cy="37" r="10" fill="#0D9488" stroke="#FFFFFF" stroke-width="2.5"/>
+          <path d="M39.5 37l3 3 6-6" stroke="#FFFFFF" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <span class="brand-name">SEVAPATH</span>
+          <span class="brand-sub" id="brand-tagline">Clear steps. Confident visits.</span>
+        </div>
+      </a>
+
+      <nav class="desktop-steps" aria-label="Preparation Steps">
+        <button class="nav-step-btn active" id="dnav-1" onclick="goToStep(1)" data-t="nav_home">Home</button>
+        <button class="nav-step-btn" id="dnav-2" onclick="goToStep(2)" data-t="nav_service">Service</button>
+        <button class="nav-step-btn" id="dnav-3" onclick="goToStep(3)" data-t="nav_req">Requirements</button>
+        <button class="nav-step-btn" id="dnav-4" onclick="goToStep(4)" data-t="nav_guide">Guide</button>
+        <button class="nav-step-btn" id="dnav-5" onclick="goToStep(5)" data-t="nav_check">Checklist</button>
+        <button class="nav-step-btn" id="dnav-6" onclick="goToStep(6)" data-t="nav_summary">Summary</button>
+      </nav>
+
+      <div class="nav-utils">
+        <select class="lang-select" id="lang-select" aria-label="Select Language" onchange="setLang(this.value)">
+          <option value="en">EN • English</option>
+          <option value="hi">हिन्दी • Hindi</option>
+          <option value="ta">தமிழ் • Tamil</option>
+          <option value="bn">বাংলা • Bengali</option>
+          <option value="mr">मराठी • Marathi</option>
+        </select>
+        <button class="util-btn" id="btn-voice" onclick="toggleVoiceGuidance()" aria-label="Listen to instructions">🔊 <span id="voice-lbl">Listen</span></button>
+        <button class="util-btn" id="btn-theme" onclick="toggleDarkMode()" aria-label="Toggle Dark Mode">🌙</button>
+        <div class="text-size-group" role="group" aria-label="Text Size">
+          <button class="text-size-btn" onclick="changeFontSize(-1)" aria-label="Decrease text size">A-</button>
+          <button class="text-size-btn" onclick="changeFontSize(1)" aria-label="Increase text size">A+</button>
+        </div>
+        <button class="util-btn" onclick="resetApp()" aria-label="Reset saved progress" title="Reset saved progress">↻</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- INLINE WORKSPACE PROGRESS (SHOWN ON STEPS 2-6) -->
+    <div class="inline-progress-card" id="workspace-progress" style="display:none;">
+      <div class="inline-progress-top">
+        <span class="progress-badge" id="progress-badge">Step 2 of 6 • 4 steps remaining</span>
+        <span class="progress-next-lbl" id="progress-next">Next: Review Requirements</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:33.3%"></div>
+      </div>
+    </div>
+
+    <!-- ==================== STEP 1: DECLUTTERED HOME ==================== -->
+    <section class="view active" id="view-1">
+      <div id="resume-banner" class="resume-banner" style="display:none;">
+        <div>
+          <strong id="resume-title">Welcome back! Resume your saved preparation</strong>
+          <div id="resume-sub" style="font-size:0.9rem;"></div>
+        </div>
+        <button class="btn btn-primary" onclick="resumeSaved()" id="btn-resume">Resume →</button>
+      </div>
+
+      <div class="hero-box">
+        <div class="hero-brand-row">
+          <svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M32 4C19.8 4 10 13.8 10 26c0 15.2 22 32 22 32s22-16.8 22-32C54 13.8 44.2 4 32 4z" fill="#0D9488"/>
+            <rect x="20" y="15" width="22" height="24" rx="4" fill="#FFFFFF"/>
+            <path d="M24 22l2 2 4-4M24 28l2 2 4-4M24 34l2 2 4-4" stroke="#0D9488" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="33" y1="22" x2="39" y2="22" stroke="#13293D" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="33" y1="28" x2="39" y2="28" stroke="#13293D" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="33" y1="34" x2="39" y2="34" stroke="#13293D" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <div style="font-weight:800;font-size:1.15rem;letter-spacing:0.04em;">SEVAPATH</div>
+            <div style="color:#5EEAD4;font-weight:700;font-size:0.92rem;" id="hero-tag">Clear steps. Confident visits.</div>
+          </div>
+        </div>
+        <h1 id="hero-title">Prepare your documents, steps, and checklist before visiting an Aadhaar centre — avoid repeat trips.</h1>
+        <p class="hero-lead" id="hero-lead">Verify official UIDAI requirements, follow 6 clear visual steps, self-audit readiness, and carry or share a 1-page Visit Summary.</p>
+        <div class="btn-group">
+          <button class="btn btn-coral" onclick="goToStep(2)" id="btn-start-prep">Start Preparation →</button>
+          <button class="btn" style="background:rgba(255,255,255,0.14);color:#FFF;border-color:rgba(255,255,255,0.35);" onclick="goToStep(5)" id="btn-jump-check">Open Checklist</button>
+        </div>
+        <div class="scope-pills">
+          <span class="scope-pill" id="pill-1">Preparation Guide Only</span>
+          <span class="scope-pill" id="pill-2">No Login Required</span>
+          <span class="scope-pill" id="pill-3">Zero Personal Data Stored</span>
+        </div>
+      </div>
+
+      <span class="kicker" id="home-roadmap-kicker">3-STEP ROADMAP</span>
+      <h2 id="home-roadmap-title" style="margin-bottom:14px;">How SevaPath prepares you in minutes</h2>
+
+      <div class="grid-3">
+        <div class="roadmap-card">
+          <span class="roadmap-num">01</span>
+          <h3 id="rm-1-t" style="margin:0;">Pick Service &amp; Check Docs</h3>
+          <p id="rm-1-d" style="margin:0;color:var(--text-muted);font-size:0.94rem;">Choose from 8 Aadhaar services and verify exact official documents and rejection traps.</p>
+        </div>
+        <div class="roadmap-card">
+          <span class="roadmap-num">02</span>
+          <h3 id="rm-2-t" style="margin:0;">Follow 6 Visual Steps</h3>
+          <p id="rm-2-d" style="margin:0;color:var(--text-muted);font-size:0.94rem;">Understand what happens before, during, and after your visit in plain language.</p>
+        </div>
+        <div class="roadmap-card">
+          <span class="roadmap-num">03</span>
+          <h3 id="rm-3-t" style="margin:0;">Self-Audit &amp; Export PDF/Share</h3>
+          <p id="rm-3-d" style="margin:0;color:var(--text-muted);font-size:0.94rem;">Tick off essential checks and download a real 1-page PDF or share via WhatsApp.</p>
+        </div>
+      </div>
+
+      <div class="alert-red" id="home-disclaimer"></div>
+    </section>
+
+    <!-- ==================== STEP 2: SCALABLE SERVICE SELECTOR ==================== -->
+    <section class="view" id="view-2">
+      <span class="kicker" id="s2-kicker">STEP 2 OF 6 • SERVICE SELECTION</span>
+      <h2 id="s2-title">Select your Aadhaar service</h2>
+      <p class="lead" id="s2-helper">Selecting a service customizes your document table, visual steps, and checklist — no personal form or address entry required.</p>
+
+      <div class="card service-select-wrap">
+        <label class="form-label" for="service-dropdown" id="lbl-svc-dropdown" style="margin-top:0;">Choose an Aadhaar update or service (8 supported):</label>
+        <select class="service-dropdown" id="service-dropdown" onchange="selectService(this.value)"></select>
+        <div class="quick-chips" id="quick-service-chips"></div>
+      </div>
+
+      <div class="overview-card" id="service-overview-card"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goToStep(1)" data-t="btn_back_home">← Back to Home</button>
+        <button class="btn btn-primary" onclick="goToStep(3)" data-t="btn_to_req">Continue to Requirements →</button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: REQUIREMENTS, TABLE, JARGON & LINKS ==================== -->
+    <section class="view" id="view-3">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <div>
+          <span class="kicker" id="s3-kicker">STEP 3 OF 6 • OFFICIAL REQUIREMENTS</span>
+          <h2 id="s3-title" style="margin-bottom:2px;">Required documents &amp; official verification</h2>
+        </div>
+        <span class="verified-pill" id="verified-date-pill">✓ Last Verified: 20 Dec 2026</span>
+      </div>
+
+      <div class="alert-info" id="s3-context-strip" style="margin-bottom:18px;"></div>
+
+      <!-- Responsive Document Requirements Table -->
+      <div class="req-table-wrap">
+        <table class="req-table">
+          <thead>
+            <tr>
+              <th id="th-cat">Document Category</th>
+              <th id="th-ex">Accepted Examples</th>
+              <th id="th-rule">Key Validity Rule</th>
+            </tr>
+          </thead>
+          <tbody id="req-table-body"></tbody>
+        </table>
+      </div>
+
+      <!-- Plain-Language Jargon Tooltips -->
+      <div class="card" style="margin-top:18px;">
+        <h3 id="jargon-heading">Tap any term for a plain-language explanation</h3>
+        <div class="jargon-chip-row" id="jargon-chips"></div>
+      </div>
+
+      <div class="split-layout" style="margin-top:18px;">
+        <div>
+          <!-- Common Rejection Reasons -->
+          <div class="alert-red" id="rejection-card" style="margin-top:0;"></div>
+
+          <!-- Special Cases & Troubleshooting -->
+          <div class="card" style="margin-top:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <h3 id="special-heading" style="margin:0;">Special Cases &amp; Troubleshooting</h3>
+              <span class="verified-pill" style="font-size:0.75rem;" id="special-verified">Last Verified: 20 Dec 2026</span>
+            </div>
+            <div id="special-cases-list"></div>
+          </div>
+        </div>
+
+        <!-- Official UIDAI Direct Verification Panel -->
+        <aside class="official-card">
+          <span class="verified-pill" id="official-badge">OFFICIAL UIDAI VERIFICATION</span>
+          <h3 id="official-title" style="margin-top:10px;">Direct Official UIDAI Links</h3>
+          <p id="official-desc" style="font-size:0.9rem;color:var(--text-muted);margin-bottom:8px;"></p>
+          <div id="official-links-container"></div>
+        </aside>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goToStep(2)" data-t="btn_back_svc">← Back to Service</button>
+        <button class="btn btn-primary" onclick="goToStep(4)" id="btn-to-guide-clear">Continue to 6-Step Visual Guide →</button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 4: 6-STEP VISUAL PROCESS GUIDE & FAQ ==================== -->
+    <section class="view" id="view-4">
+      <span class="kicker" id="s4-kicker">STEP 4 OF 6 • VISUAL PROCESS GUIDE</span>
+      <h2 id="s4-title">6-Step Pre-Visit &amp; Counter Guide</h2>
+      <p class="lead" id="s4-lead">Read-only visual sequence tailored to your selected service. Pay close attention to steps tagged MUST CHECK.</p>
+
+      <div class="alert-red" id="s4-timing-reminder" style="margin-top:14px;margin-bottom:18px;"></div>
+
+      <div class="grid-2" id="visual-steps-grid"></div>
+
+      <div class="card" style="margin-top:20px;">
+        <h3 id="qa-heading">Suggested Questions to Ask at the Counter</h3>
+        <ul id="counter-qa-list" style="margin:8px 0 0;padding-left:20px;color:var(--text-muted);"></ul>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <h3 id="faq-heading">Frequently Asked Questions (FAQ)</h3>
+        <div id="faq-accordion"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goToStep(3)" data-t="btn_back_req">← Back to Requirements</button>
+        <button class="btn btn-primary" onclick="goToStep(5)" data-t="btn_to_check">Open Readiness Checklist →</button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 5: ITEMIZED CHECKLIST, TIMINGS & MISSING CENTRE ==================== -->
+    <section class="view" id="view-5">
+      <span class="kicker" id="s5-kicker">STEP 5 OF 6 • INTERACTIVE SELF-AUDIT</span>
+      <h2 id="s5-title">Your Itemized Readiness Checklist</h2>
+      <p class="lead" id="s5-lead">Tick each item below before leaving home. Essential items trigger a warning if left unchecked.</p>
+
+      <div class="split-layout" style="margin-top:18px;">
+        <div>
+          <div class="card" style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+              <strong id="chk-progress-title" style="font-size:1.05rem;">Preparation Readiness</strong>
+              <span class="progress-badge" id="chk-count-pill">0 of 6</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="chk-progress-fill" style="width:0%"></div>
+            </div>
+            <div id="chk-sub-status" style="font-size:0.88rem;color:var(--text-muted);margin-top:8px;"></div>
+          </div>
+
+          <div id="discrepancy-banner" class="alert-red" style="display:none;margin-top:0;margin-bottom:14px;"></div>
+
+          <div id="checklist-items"></div>
+
+          <div class="alert-red" id="s5-disclaimer"></div>
+        </div>
+
+        <aside class="card">
+          <h3 id="notes-title">My Centre Visit Notes (Local Only)</h3>
+          <p id="notes-sub" style="font-size:0.88rem;color:var(--text-muted);margin-bottom:6px;">Saved only in your browser (localStorage). No login or personal ID required.</p>
+
+          <label class="form-label" for="input-centre" id="lbl-centre">Centre Name / Locality</label>
+          <input class="form-input" id="input-centre" type="text" oninput="updateNotes()" />
+
+          <label class="form-label" for="select-timing" id="lbl-timing">Planned Visit Timing</label>
+          <select class="form-select" id="select-timing" onchange="updateTimingSlot(this.value)"></select>
+
+          <div id="custom-timing-wrap" style="display:none;">
+            <label class="form-label" for="input-custom-timing" id="lbl-custom-timing">Enter Custom Visit Time</label>
+            <input class="form-input" id="input-custom-timing" type="text" oninput="updateNotes()" />
+          </div>
+
+          <label class="form-label" for="input-note" id="lbl-note">Personal Reminder (Optional)</label>
+          <input class="form-input" id="input-note" type="text" oninput="updateNotes()" />
+
+          <button class="btn btn-outline" style="width:100%;margin-top:14px;" onclick="openMissingCentreModal()" id="btn-missing-centre">Centre Not Listed? Report Missing Centre / Raise a Query</button>
+          <button class="btn btn-primary" style="width:100%;margin-top:10px;" onclick="goToStep(6)" data-t="btn_to_summary">View Visit Summary →</button>
+        </aside>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goToStep(4)" data-t="btn_back_guide">← Back to Process Guide</button>
+        <button class="btn btn-primary" onclick="goToStep(6)" data-t="btn_to_summary">View Visit Summary →</button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 6: VISIT SUMMARY, REAL PDF & FAMILY SHARING ==================== -->
+    <section class="view" id="view-6">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <div>
+          <span class="kicker" id="s6-kicker">STEP 6 OF 6 • PORTABLE VISIT SUMMARY</span>
+          <h2 id="s6-title" style="margin-bottom:2px;">Your Pre-Visit Summary Sheet</h2>
+        </div>
+        <span class="progress-badge" id="sum-score-badge">0 of 6 Ready</span>
+      </div>
+
+      <div id="sum-discrepancy" class="alert-red" style="display:none;margin-top:0;margin-bottom:16px;"></div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--border-soft);padding-bottom:12px;">
+          <div>
+            <div style="font-size:0.8rem;font-weight:800;color:var(--primary);text-transform:uppercase;" id="sum-lbl-svc">Selected Service</div>
+            <div style="font-size:1.25rem;font-weight:800;color:var(--text-heading);" id="sum-svc-name">Address Update</div>
+          </div>
+          <div class="sum-fee-meta" style="text-align:right;">
+            <div style="font-size:0.86rem;font-weight:700;color:var(--text-muted);" id="sum-fee-val">Indicative Fee: ₹50</div>
+            <div style="font-size:0.86rem;color:var(--text-muted);" id="sum-centre-val">Centre: To be confirmed</div>
+          </div>
+        </div>
+
+        <div class="summary-split-grid">
+          <div class="summary-col-ok">
+            <strong id="sum-ok-head" style="color:var(--ok-text);">✓ Completed Checks</strong>
+            <ul class="summary-list" id="sum-ok-list"></ul>
+          </div>
+          <div class="summary-col-pend">
+            <strong id="sum-pend-head" style="color:var(--warn-text);">! Pending Before Leaving Home</strong>
+            <ul class="summary-list" id="sum-pend-list"></ul>
+          </div>
+        </div>
+
+        <div class="alert-info" id="sum-urn-box" style="margin-top:12px;"></div>
+        <div class="alert-red" id="sum-disclaimer" style="margin-top:12px;"></div>
+
+        <div class="btn-group" style="margin-top:18px;">
+          <button class="btn btn-coral" onclick="downloadRealPDF()" id="btn-dl-pdf">⬇ Download PDF</button>
+          <button class="btn btn-primary" onclick="printSummary()" id="btn-print-dir">🖨 Print Directly</button>
+          <button class="btn btn-whatsapp" onclick="shareViaWhatsApp()" id="btn-share-wa">💬 Share via WhatsApp</button>
+          <button class="btn btn-outline" onclick="shareWithFamily()" id="btn-share-fam">📤 Share with Family</button>
+          <button class="btn btn-ghost" onclick="copySummary()" id="btn-copy-sum">📋 Copy Summary</button>
+          <button class="btn btn-ghost" onclick="downloadTextSummary()" id="btn-dl-txt">📄 Download (.txt)</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goToStep(5)" data-t="btn_back_check">← Edit Checklist or Centre Notes</button>
+        <button class="btn btn-outline" onclick="goToStep(1)" data-t="btn_start_over">Return to Home</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div id="footer-left"><strong>SevaPath</strong> — Clear Steps. Confident Visits. • Team 6: Harsh Kumar, Mohd Saqib, Taniya Chouhan, Tanmay Malhotra (IIT Madras BS Degree • BSMS4002)</div>
+      <div id="footer-right">Independent Student Project • Not an Official UIDAI Portal • Zero Personal Data Stored</div>
+    </div>
+  </footer>
+
+  <!-- MOBILE STICKY BOTTOM NAV (4 TABS: HOME | GUIDE | CHECKLIST | SUMMARY) -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <button class="mob-nav-btn active" id="mnav-1" onclick="goToStep(1)">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5"/></svg>
+      <span data-t="nav_home">Home</span>
+    </button>
+    <button class="mob-nav-btn" id="mnav-4" onclick="goToStep(4)">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+      <span data-t="nav_guide">Guide</span>
+    </button>
+    <button class="mob-nav-btn" id="mnav-5" onclick="goToStep(5)">
+      <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      <span data-t="nav_check">Checklist</span>
+    </button>
+    <button class="mob-nav-btn" id="mnav-6" onclick="goToStep(6)">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span data-t="nav_summary">Summary</span>
+    </button>
+  </nav>
+
+  <!-- JARGON EXPLANATION MODAL -->
+  <div class="modal-backdrop" id="jargon-modal" role="dialog" aria-modal="true" aria-labelledby="jargon-modal-title" onclick="if(event.target===this) closeJargonModal()">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="jargon-modal-title" style="margin:0;"></h3>
+        <button class="modal-close" onclick="closeJargonModal()" aria-label="Close">×</button>
+      </div>
+      <p id="jargon-modal-body" style="margin:0;color:var(--text-body);"></p>
+    </div>
+  </div>
+
+  <!-- MISSING CENTRE / QUERY MODAL -->
+  <div class="modal-backdrop" id="centre-modal" role="dialog" aria-modal="true" aria-labelledby="centre-modal-title" onclick="if(event.target===this) closeMissingCentreModal()">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="centre-modal-title" style="margin:0;">Report Missing Centre / Raise a Query</h3>
+        <button class="modal-close" onclick="closeMissingCentreModal()" aria-label="Close">×</button>
+      </div>
+      <p id="centre-modal-desc" style="font-size:0.9rem;color:var(--text-muted);margin-bottom:8px;">Do not enter your Aadhaar number or personal home address. Saved locally as a demo log.</p>
+      <form onsubmit="submitMissingCentre(event)">
+        <label class="form-label" for="mc-city" id="lbl-mc-city">City / District</label>
+        <input class="form-input" id="mc-city" type="text" required />
+        <label class="form-label" for="mc-locality" id="lbl-mc-loc">Locality / PIN Area</label>
+        <input class="form-input" id="mc-locality" type="text" required />
+        <label class="form-label" for="mc-name" id="lbl-mc-name">Centre Name (Bank / Post Office / ASK)</label>
+        <input class="form-input" id="mc-name" type="text" required />
+        <label class="form-label" for="mc-issue" id="lbl-mc-issue">Issue / Question</label>
+        <textarea class="form-textarea" id="mc-issue" rows="3" required></textarea>
+        <div class="btn-group" style="margin-top:16px;">
+          <button type="button" class="btn btn-ghost" onclick="closeMissingCentreModal()" id="btn-mc-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-mc-submit">Submit Query</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- CLEAN 1-PAGE PRINT SHEET -->
+  <div id="print-sheet">
+    <h1 id="print-sheet-title">SevaPath — Pre-Visit Preparation Summary</h1>
+    <pre id="print-sheet-body"></pre>
+  </div>
+
+  <script src="data/i18n.js"></script>
+  <script src="data/services.js"></script>
+  <script src="data/services_regional.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
